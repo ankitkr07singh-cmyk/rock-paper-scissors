@@ -1,0 +1,24 @@
+body {
+    margin: 0;
+    background: #111827;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+}
+
+.container {
+    padding: 20px;
+}
+
+video,
+canvas {
+    width: 640px;
+    max-width: 95%;
+    border-radius: 20px;
+}
+
+.output_canvas {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+}
