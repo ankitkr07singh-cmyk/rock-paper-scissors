@@ -1,32 +1,623 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gesture Rock Paper Scissors</title>
+
+    <title>Gesture Arena | Rock Paper Scissors</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Poppins:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+    >
+
+    <!-- MediaPipe -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
 
     <link rel="stylesheet" href="style.css">
-
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
-
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 </head>
+
 <body>
 
-    <div class="container">
-        <h1>✊ ✋ ✌️ Gesture RPS</h1>
-
-        <video class="input_video" autoplay playsinline></video>
-
-        <canvas class="output_canvas"></canvas>
-
-        <h2 id="playerMove">Your Move: -</h2>
-        <h2 id="computerMove">Computer: -</h2>
-
-        <h2 id="result">Show your hand!</h2>
+    <!-- Background -->
+    <div class="background">
+        <div class="grid"></div>
+        <div class="orb orb-one"></div>
+        <div class="orb orb-two"></div>
+        <div class="orb orb-three"></div>
     </div>
+
+
+    <!-- HEADER -->
+    <header class="topbar">
+
+        <div class="logo">
+            <div class="logo-icon">⚡</div>
+
+            <div>
+                <h1>GESTURE<span>ARENA</span></h1>
+                <p> HAND GESTURE BATTLE</p>
+            </div>
+        </div>
+
+        <div class="header-actions">
+
+            <button id="leaderboardBtn" class="nav-btn">
+                🏆 Leaderboard
+            </button>
+
+            <button id="resetBtn" class="nav-btn danger">
+                Reset
+            </button>
+
+        </div>
+
+    </header>
+
+
+    <main class="container">
+
+        <!-- HERO -->
+        <section class="hero">
+
+            <div class="status-badge">
+                <span></span>
+                 GESTURE SYSTEM READY
+            </div>
+
+            <h2>
+                SHOW YOUR
+                <span>MOVE.</span>
+            </h2>
+
+            <p>
+                Your camera detects your hand gesture automatically.
+                No button required. Just show ✊ ✋ or ✌️.
+            </p>
+
+        </section>
+
+
+        <!-- PLAYER SETTINGS -->
+        <section class="settings">
+
+            <div class="setting-box">
+
+                <label>PLAYER NAME</label>
+
+                <input
+                    id="playerName"
+                    type="text"
+                    maxlength="16"
+                    placeholder="Enter your name"
+                >
+
+            </div>
+
+            <div class="setting-box">
+
+                <label>GAME MODE</label>
+
+                <select id="gameMode">
+
+                    <option value="classic">
+                        Classic
+                    </option>
+
+                    <option value="best5">
+                        Best of 5
+                    </option>
+
+                    <option value="best7">
+                        Best of 7
+                    </option>
+
+                </select>
+
+            </div>
+
+        </section>
+
+
+        <!-- SCOREBOARD -->
+        <section class="scoreboard">
+
+            <div class="score-card">
+
+                <div class="avatar player-avatar">
+                    👨‍💻
+                </div>
+
+                <div class="score-info">
+
+                    <span>PLAYER</span>
+
+                    <strong id="playerDisplay">
+                        PLAYER
+                    </strong>
+
+                    <div class="health">
+                        <div id="playerHealth"></div>
+                    </div>
+
+                </div>
+
+                <div
+                    id="playerScore"
+                    class="score"
+                >
+                    0
+                </div>
+
+            </div>
+
+
+            <div class="versus">
+
+                <div>VS</div>
+
+                <small id="roundText">
+                    ROUND 1
+                </small>
+
+            </div>
+
+
+            <div class="score-card ai-card">
+
+                <div
+                    id="aiScore"
+                    class="score"
+                >
+                    0
+                </div>
+
+                <div class="score-info">
+
+                    <span>OPPONENT</span>
+
+                    <strong>
+                        CYBER BOT
+                    </strong>
+
+                    <div class="health">
+                        <div id="aiHealth"></div>
+                    </div>
+
+                </div>
+
+                <div class="avatar ai-avatar">
+                    🤖
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- CAMERA BATTLE -->
+        <section class="camera-section">
+
+            <div class="section-heading">
+
+                <div>
+                    <small>LIVE AI SENSOR</small>
+                    <h3>GESTURE BATTLE CAMERA</h3>
+                </div>
+
+                <div
+                    id="cameraStatus"
+                    class="camera-status offline"
+                >
+                    <span></span>
+                    CAMERA OFFLINE
+                </div>
+
+            </div>
+
+
+            <div class="camera-wrapper">
+
+                <video
+                    id="video"
+                    autoplay
+                    muted
+                    playsinline
+                ></video>
+
+                <canvas id="canvas"></canvas>
+
+
+                <!-- CAMERA UI -->
+                <div class="camera-ui">
+
+                    <div class="scan-line"></div>
+
+                    <div class="corner top-left"></div>
+                    <div class="corner top-right"></div>
+                    <div class="corner bottom-left"></div>
+                    <div class="corner bottom-right"></div>
+
+
+                    <!-- TOP CAMERA MESSAGE -->
+                    <div
+                        id="cameraMessage"
+                        class="camera-message"
+                    >
+                        START CAMERA
+                    </div>
+
+
+                    <!-- DETECTION -->
+                    <div
+                        id="gestureDetected"
+                        class="gesture-detected"
+                    >
+                        SHOW YOUR HAND
+                    </div>
+
+
+                    <!-- COUNTDOWN -->
+                    <div
+                        id="countdown"
+                        class="countdown hidden"
+                    >
+                        3
+                    </div>
+
+
+                    <!-- RESULT OVERLAY -->
+                    <div
+                        id="resultOverlay"
+                        class="result-overlay hidden"
+                    >
+
+                        <div
+                            id="resultIcon"
+                            class="result-icon"
+                        >
+                            🏆
+                        </div>
+
+                        <div
+                            id="resultTitle"
+                            class="result-title"
+                        >
+                            YOU WIN!
+                        </div>
+
+                        <div
+                            id="resultDetails"
+                            class="result-details"
+                        >
+                            PAPER BEATS ROCK
+                        </div>
+
+                        <div class="camera-score">
+
+                            <span id="overlayPlayerScore">
+                                0
+                            </span>
+
+                            <b>:</b>
+
+                            <span id="overlayAiScore">
+                                0
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- CAMERA CONTROLS -->
+            <div class="camera-controls">
+
+                <button
+                    id="startCamera"
+                    class="primary-btn"
+                >
+                    📷 START CAMERA
+                </button>
+
+                <button
+                    id="pauseGame"
+                    class="secondary-btn"
+                    disabled
+                >
+                    ⏸ PAUSE
+                </button>
+
+            </div>
+
+
+            <div class="how-to">
+
+                <div>
+                    ✊
+                    <span>ROCK</span>
+                </div>
+
+                <div>
+                    ✋
+                    <span>PAPER</span>
+                </div>
+
+                <div>
+                    ✌️
+                    <span>SCISSORS</span>
+                </div>
+
+                <p>
+                    Hold your gesture steady to automatically play.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- CURRENT MOVES -->
+        <section class="moves">
+
+            <div class="move-card">
+
+                <small>YOUR MOVE</small>
+
+                <div id="playerMoveIcon">
+                    ✋
+                </div>
+
+                <strong id="playerMove">
+                    WAITING
+                </strong>
+
+            </div>
+
+
+            <div class="move-vs">
+                VS
+            </div>
+
+
+            <div class="move-card ai-move">
+
+                <small>AI MOVE</small>
+
+                <div id="aiMoveIcon">
+                    🤖
+                </div>
+
+                <strong id="aiMove">
+                    WAITING
+                </strong>
+
+            </div>
+
+        </section>
+
+
+        <!-- MANUAL BACKUP -->
+        <section class="manual-section">
+
+            <div class="section-heading center">
+
+                <div>
+                    <small>BACKUP CONTROL</small>
+                    <h3>MANUAL MOVE</h3>
+                </div>
+
+            </div>
+
+            <div class="weapon-grid">
+
+                <button
+                    class="weapon"
+                    data-choice="rock"
+                >
+                    <span>✊</span>
+                    ROCK
+                </button>
+
+                <button
+                    class="weapon"
+                    data-choice="paper"
+                >
+                    <span>✋</span>
+                    PAPER
+                </button>
+
+                <button
+                    class="weapon"
+                    data-choice="scissors"
+                >
+                    <span>✌️</span>
+                    SCISSORS
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- STATISTICS -->
+        <section class="stats">
+
+            <div>
+                <span>🏆</span>
+                <strong id="wins">0</strong>
+                <small>WINS</small>
+            </div>
+
+            <div>
+                <span>💀</span>
+                <strong id="losses">0</strong>
+                <small>LOSSES</small>
+            </div>
+
+            <div>
+                <span>🤝</span>
+                <strong id="draws">0</strong>
+                <small>DRAWS</small>
+            </div>
+
+            <div>
+                <span>🔥</span>
+                <strong id="streak">0</strong>
+                <small>STREAK</small>
+            </div>
+
+        </section>
+
+
+        <!-- HISTORY -->
+        <section class="history">
+
+            <div class="section-heading">
+
+                <div>
+                    <small>MATCH DATA</small>
+                    <h3>RECENT ROUNDS</h3>
+                </div>
+
+                <span id="matchCount">
+                    0 ROUNDS
+                </span>
+
+            </div>
+
+            <div id="historyList">
+
+                <div class="empty">
+                    No rounds played yet.
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- LEADERBOARD MODAL -->
+    <div
+        id="leaderboardModal"
+        class="modal"
+    >
+
+        <div class="modal-box">
+
+            <button
+                id="closeLeaderboard"
+                class="close"
+            >
+                ×
+            </button>
+
+            <div class="modal-title">
+                🏆
+                <div>
+                    <h2>LEADERBOARD</h2>
+                    <p>Top Gesture Arena Players</p>
+                </div>
+            </div>
+
+            <div id="leaderboardList"></div>
+
+            <button
+                id="clearLeaderboard"
+                class="clear-btn"
+            >
+                Clear Leaderboard
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- CONTEST MODAL -->
+    <div
+        id="contestModal"
+        class="modal"
+    >
+
+        <div class="modal-box contest-box">
+
+            <div id="contestIcon">
+                🏆
+            </div>
+
+            <h2 id="contestTitle">
+                CONTEST COMPLETE
+            </h2>
+
+            <p id="contestDescription">
+                You won!
+            </p>
+
+            <div class="final-score">
+
+                <span id="finalPlayerScore">
+                    0
+                </span>
+
+                <b>:</b>
+
+                <span id="finalAiScore">
+                    0
+                </span>
+
+            </div>
+
+            <button
+                id="playAgain"
+                class="primary-btn"
+            >
+                PLAY AGAIN
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- TOAST -->
+    <div
+        id="toast"
+        class="toast"
+    >
+        Ready
+    </div>
+
+
+    <footer>
+
+        <strong>
+            GESTURE ARENA
+        </strong>
+
+        <p>
+          Hand Gesture Rock Paper Scissors
+        </p>
+
+        <small>
+            HTML • CSS • JavaScript • MediaPipe
+        </small>
+
+    </footer>
+
 
     <script src="script.js"></script>
 
